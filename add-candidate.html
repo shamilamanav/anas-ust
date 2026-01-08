@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Candidate - Aqlathon</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <meta charset="UTF-8">
+    <script>
+        (function() {
+            const role = localStorage.getItem("user_role");
+            if (role !== "admin") {
+                window.location.href = "index.html";
+            }
+        })();
+    </script>
+    <style>
+        /* MINIMAL WHITE THEME */
+        :root {
+            --theme-primary: #6c5ce7;
+            --theme-primary-hover: #5b4cc4;
+            --theme-bg: #ffffff;
+            --theme-card-bg: #ffffff;
+            --theme-text-main: #2d3436;
+            --theme-text-sub: #636e72;
+            --theme-border: #dfe6e9;
+            --theme-input-bg: #f5f6fa;
+            --theme-danger: #d63031;
+            --theme-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        /* RESET & BASIC SETUP */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--theme-bg);
+            /* Preserved Grid Pattern */
+            background-image: linear-gradient(rgba(140, 62, 255, 0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(140, 62, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            padding: 20px;
+            color: var(--theme-text-main);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 30px;
+            border-radius: 15px;
+            border: 1px solid var(--theme-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            box-shadow: var(--theme-shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar h1 {
+            font-size: 22px;
+            color: var(--theme-primary);
+            font-weight: 700;
+        }
+
+        /* BACK BUTTON */
+        .back-btn {
+            text-decoration: none;
+            color: var(--theme-text-sub);
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 24px;
+            border: 1px solid var(--theme-border);
+            border-radius: 50px;
+            transition: all 0.3s;
+            display: inline-block;
+            background: #fff;
+        }
+
+        .back-btn:hover {
+            border-color: var(--theme-primary);
+            color: var(--theme-primary);
+        }
+
+        /* MAIN CONTENT GRID */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* CARD STYLES */
+        .card {
+            background: var(--theme-card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--theme-border);
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--theme-shadow);
+        }
+
+        /* Card Header Layout */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--theme-border);
+        }
+
+        .card h2 {
+            font-size: 18px;
+            color: var(--theme-primary);
+            margin: 0;
+            font-weight: 600;
+        }
+
+        /* Minimal Download Link / Export Button */
+        .download-link {
+            font-size: 12px;
+            color: var(--theme-primary);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(108, 92, 231, 0.1); /* Light Purple bg */
+            border-radius: 20px;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: 1px solid transparent;
+            user-select: none;
+        }
+
+        .download-link:hover {
+            background: rgba(108, 92, 231, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .download-link svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        /* FORM INPUTS */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; color: var(--theme-text-sub); margin-bottom: 5px; font-weight: 500; }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--theme-border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--theme-input-bg);
+            color: var(--theme-text-main);
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--theme-primary);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--theme-primary);
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--theme-primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 92, 231, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #b2bec3;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-cancel {
+            background: transparent;
+            border: 1px solid var(--theme-danger);
+            color: var(--theme-danger);
+            width: 100%;
+            margin-top: 10px;
+        }
+        .btn-cancel:hover { background: var(--theme-danger); color: white; }
+
+        /* MODERN UPLOAD AREA */
+        .upload-area {
+            flex-grow: 1;
+            border: 2px dashed #b2bec3;
+            background: var(--theme-input-bg);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 200px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--theme-primary);
+            background: #fff;
+        }
+
+        .upload-icon {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 15px;
+            fill: #b2bec3;
+            transition: fill 0.3s;
+        }
+
+        .upload-area:hover .upload-icon {
+            fill: var(--theme-primary);
+            transform: scale(1.1);
+        }
+
+        .upload-text { font-size: 14px; color: var(--theme-text-main); font-weight: 500; }
+        .upload-subtext { font-size: 11px; color: var(--theme-text-sub); margin-top: 5px; }
+
+        /* TABLE SECTION */
+        .table-container {
+            background: var(--theme-card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--theme-border);
+            width: 100%;
+            box-shadow: var(--theme-shadow);
+        }
+        
+        /* New Style for Header Row */
+        .table-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .table-header-row h2 { color: var(--theme-primary); margin: 0; font-size: 18px; font-weight: 600;}
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        /* Scrollbar styling */
+        .table-wrapper::-webkit-scrollbar { height: 8px; }
+        .table-wrapper::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px;}
+        .table-wrapper::-webkit-scrollbar-thumb { background: #b2bec3; border-radius: 4px; }
+        .table-wrapper::-webkit-scrollbar-thumb:hover { background: #636e72; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            font-size: 14px;
+            border-bottom: 1px solid var(--theme-border);
+        }
+
+        th {
+            color: #fff;
+            font-weight: 600;
+            background: var(--theme-primary);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Rounded corners for table header */
+        th:first-child { border-top-left-radius: 8px; }
+        th:last-child { border-top-right-radius: 8px; }
+
+        td { color: var(--theme-text-main); }
+        tr:hover { background-color: #f8f9fa; }
+
+        /* Action Buttons */
+        .action-cell { display: flex; gap: 10px; }
+
+        .action-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover { background: rgba(0, 0, 0, 0.05); transform: scale(1.1); }
+        
+        .edit-icon { color: var(--theme-primary); width: 18px; height: 18px; }
+        .delete-icon { color: var(--theme-danger); width: 18px; height: 18px; }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 20px; right: 20px;
+            background: #fff; color: var(--theme-text-main); border-left: 5px solid var(--theme-primary);
+            padding: 15px 25px; border-radius: 4px; font-size: 14px;
+            opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 1000;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            font-weight: 500;
+        }
+        .toast.show { opacity: 1; }
+        .toast.error { border-left-color: var(--theme-danger); }
+
+        @media (max-width: 768px) {
+            .content-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div class="navbar">
+            <h1>Add Candidate</h1>
+            <a href="admin.html" class="back-btn">Back</a>
+        </div>
+
+        <div class="content-grid">
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2 id="formTitle">Manual Entry</h2>
+                </div>
+                <form id="manualForm">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="mName" placeholder="John Doe" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" id="mUsername" placeholder="johndoe123" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="text" id="mPassword" placeholder="******" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone Number (Optional)</label>
+                        <input type="tel" id="mPhone" placeholder="1234567890">
+                    </div>
+                    <div class="form-group">
+                        <label>Gmail (Optional)</label>
+                        <input type="email" id="mEmail" placeholder="john@gmail.com">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" id="manualSubmitBtn">Add Student</button>
+                    <button type="button" class="btn btn-cancel" id="cancelEditBtn" style="display: none;" onclick="resetFormState()">Cancel Edit</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Bulk Upload</h2>
+                    <div class="download-link" id="downloadTemplateBtn">
+                        <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                        Download Template
+                    </div>
+                </div>
+                
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <input type="file" id="fileInput" hidden accept=".xlsx, .xls, .csv">
+                    
+                    <svg class="upload-icon" viewBox="0 0 24 24">
+                        <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+                    </svg>
+                    
+                    <span class="upload-text" id="uploadText">Click to upload Excel file</span>
+                    <span class="upload-subtext">Supported formats: .xlsx, .xls</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="table-container">
+            <div class="table-header-row">
+                <h2>Recently Added Candidates</h2>
+                <div class="download-link" id="exportExcelBtn">
+                    <svg viewBox="0 0 24 24" style="transform: rotate(180deg);">
+                        <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+                    </svg>
+                    Export to Excel
+                </div>
+            </div>
+            
+            <div class="table-wrapper">
+                <table id="candidateTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">No.</th>
+                            <th>Name</th>
+                            <th>Username</th>
+                            <th>Password</th>
+                            <th>Phone</th>
+                            <th>Gmail</th>
+                            <th>Actions</th> 
+                        </tr>
+                    </thead>
+                    <tbody id="candidatesTableBody">
+                        <tr>
+                            <td colspan="7" style="text-align:center; color:#999;">Loading data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="toast" class="toast">Action Successful</div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, deleteDoc, updateDoc, doc, onSnapshot, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
+
+       const firebaseConfig = {
+  apiKey: "AIzaSyC3MA0AwRCYQXut5K8zi1uFtTUNJJ5T7b0",
+  authDomain: "anas-ust-cce.firebaseapp.com",
+  projectId: "anas-ust-cce",
+  storageBucket: "anas-ust-cce.firebasestorage.app",
+  messagingSenderId: "434427707330",
+  appId: "1:434427707330:web:da04a96c993de7d27f205b",
+  measurementId: "G-9ZQ45H72F9"
+};
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let isEditing = false;
+        let editDocId = null;
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = `toast show ${type}`;
+            setTimeout(() => { toast.className = 'toast'; }, 3000);
+        }
+
+        const phoneInput = document.getElementById('mPhone');
+        phoneInput.addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        window.deleteCandidate = async (id) => {
+            if(confirm("Are you sure you want to delete this candidate?")) {
+                try {
+                    await deleteDoc(doc(db, "candidate", id));
+                    showToast("Candidate deleted successfully");
+                    if (isEditing && editDocId === id) {
+                        resetFormState();
+                    }
+                } catch (error) {
+                    console.error("Error deleting: ", error);
+                    showToast("Error deleting candidate", "error");
+                }
+            }
+        };
+
+        window.editCandidate = (id, name, username, password, phone, gmail) => {
+            isEditing = true;
+            editDocId = id;
+            document.getElementById('mName').value = name;
+            document.getElementById('mUsername').value = username;
+            document.getElementById('mPassword').value = password;
+            document.getElementById('mPhone').value = phone;
+            document.getElementById('mEmail').value = gmail;
+            document.getElementById('formTitle').textContent = "Edit Candidate";
+            document.getElementById('manualSubmitBtn').textContent = "Update Candidate";
+            document.getElementById('cancelEditBtn').style.display = 'block';
+            document.querySelector('.card').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.resetFormState = () => {
+            isEditing = false;
+            editDocId = null;
+            document.getElementById('manualForm').reset();
+            document.getElementById('formTitle').textContent = "Manual Entry";
+            document.getElementById('manualSubmitBtn').textContent = "Add Student";
+            document.getElementById('cancelEditBtn').style.display = 'none';
+        };
+
+        window.resetFormState = window.resetFormState;
+
+        // Display Logic
+        const q = query(collection(db, "candidate"), orderBy("createdAt", "desc"), limit(500));
+        
+        onSnapshot(q, (snapshot) => {
+            const tbody = document.getElementById('candidatesTableBody');
+            tbody.innerHTML = ''; 
+
+            if (snapshot.empty) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color: var(--theme-text-sub);">No candidates found</td></tr>';
+                return;
+            }
+
+            let index = 1;
+
+            snapshot.forEach(docSnap => {
+                const data = docSnap.data();
+                const id = docSnap.id;
+                
+                const sName = (data.Name || data.name || '-');
+                const sUser = (data.Username || data.username || '-');
+                const sPass = (data.Password || data.password || '****');
+                const sPhone = (data.Phone || data.phone || '-');
+                const sGmail = (data.Gmail || data.gmail || '-');
+
+                // Escape quotes for the edit function call
+                const editName = String(sName).replace(/'/g, "\\'");
+                const editUser = String(sUser).replace(/'/g, "\\'");
+                const editPass = String(sPass).replace(/'/g, "\\'");
+                const editPhone = String(sPhone).replace(/'/g, "\\'");
+                const editGmail = String(sGmail).replace(/'/g, "\\'");
+
+                const row = `
+                    <tr>
+                        <td style="color: var(--theme-primary); font-weight: 500;">${index++}</td>
+                        <td>${sName}</td>
+                        <td>${sUser}</td>
+                        <td>${sPass}</td>
+                        <td>${sPhone}</td>
+                        <td>${sGmail}</td>
+                        <td>
+                            <div class="action-cell">
+                                <button class="action-btn" title="Edit" onclick="editCandidate('${id}', '${editName}', '${editUser}', '${editPass}', '${editPhone}', '${editGmail}')">
+                                    <svg class="edit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                </button>
+                                <button class="action-btn" title="Delete" onclick="deleteCandidate('${id}')">
+                                    <svg class="delete-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }, (error) => {
+            console.error("Error fetching data:", error);
+            document.getElementById('candidatesTableBody').innerHTML = '<tr><td colspan="7" style="color:var(--theme-danger); text-align:center;">Error loading data (Check console)</td></tr>';
+        });
+
+        // Manual Form Logic
+        const manualForm = document.getElementById('manualForm');
+        manualForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('manualSubmitBtn');
+            btn.disabled = true;
+            btn.textContent = isEditing ? "Updating..." : "Adding...";
+
+            const candidateData = {
+                Name: document.getElementById('mName').value,
+                Username: document.getElementById('mUsername').value,
+                Password: document.getElementById('mPassword').value,
+                Phone: document.getElementById('mPhone').value,
+                Gmail: document.getElementById('mEmail').value,
+                createdAt: isEditing ? undefined : new Date().toISOString()
+            };
+
+            Object.keys(candidateData).forEach(key => candidateData[key] === undefined && delete candidateData[key]);
+
+            try {
+                if (isEditing && editDocId) {
+                    await updateDoc(doc(db, "candidate", editDocId), candidateData);
+                    showToast("Candidate updated successfully!");
+                    window.resetFormState();
+                } else {
+                    await addDoc(collection(db, "candidate"), candidateData);
+                    showToast("Candidate added successfully!");
+                    manualForm.reset();
+                }
+            } catch (error) {
+                console.error("Error saving document: ", error);
+                showToast("Error saving candidate", "error");
+            } finally {
+                btn.disabled = false;
+                if (!isEditing) btn.textContent = "Add Student";
+            }
+        });
+
+        document.getElementById('downloadTemplateBtn').addEventListener('click', () => {
+            const templateData = [
+                { Name: "Student Name", Username: "user123", Password: "password123", Phone: "9876543210", Gmail: "student@email.com" }
+            ];
+            const ws = XLSX.utils.json_to_sheet(templateData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Candidates");
+            XLSX.writeFile(wb, "Candidate_Upload_Template.xlsx");
+        });
+
+        // --- NEW EXPORT FUNCTIONALITY ---
+        document.getElementById('exportExcelBtn').addEventListener('click', () => {
+            // Get the table
+            const table = document.getElementById('candidateTable');
+            const rows = Array.from(table.querySelectorAll('tr'));
+            
+            // Extract data but skip the last column (Actions)
+            const data = rows.map(row => {
+                const cells = Array.from(row.querySelectorAll('th, td'));
+                // slice(0, -1) removes the last element (Action column)
+                return cells.slice(0, -1).map(cell => cell.innerText);
+            });
+
+            // Create Sheet
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Candidate_List");
+            
+            // Download
+            XLSX.writeFile(wb, "All_Candidates_List.xlsx");
+            showToast("Table exported to Excel!");
+        });
+
+        // --- FIXED UPLOAD LOGIC ---
+        const fileInput = document.getElementById('fileInput');
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            document.getElementById('uploadText').textContent = `Processing: ${file.name}`;
+            const reader = new FileReader();
+            
+            reader.onload = async (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+                    if (jsonData.length === 0) {
+                        showToast("File is empty", "error");
+                        return;
+                    }
+
+                    showToast(`Uploading ${jsonData.length} candidates...`);
+
+                    let successCount = 0;
+                    const batchPromises = jsonData.map(async (row) => {
+                        const name = String(row['Name'] || row['name'] || '').trim();
+                        const username = String(row['Username'] || row['username'] || '').trim();
+                        const password = String(row['Password'] || row['password'] || '').trim();
+                        const phone = String(row['Phone'] || row['phone'] || '').trim();
+                        const gmail = String(row['Gmail'] || row['gmail'] || '').trim();
+
+                        const candidateData = {
+                            Name: name,
+                            Username: username,
+                            Password: password,
+                            Phone: phone,
+                            Gmail: gmail,
+                            createdAt: new Date().toISOString()
+                        };
+
+                        if(candidateData.Username && candidateData.Username !== "undefined") {
+                            await addDoc(collection(db, "candidate"), candidateData);
+                            successCount++;
+                        }
+                    });
+
+                    await Promise.all(batchPromises);
+                    showToast(`Successfully uploaded ${successCount} candidates!`);
+                    fileInput.value = ''; 
+                    document.getElementById('uploadText').textContent = "Click to upload Excel file";
+
+                } catch (error) {
+                    console.error("Error processing file:", error);
+                    showToast("Error processing Excel file", "error");
+                    document.getElementById('uploadText').textContent = "Error. Try again.";
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        });
+
+    </script>
+</body>
+</html>

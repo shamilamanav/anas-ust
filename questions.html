@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Questions - Aqlathon</title>
+    
+    <!-- PROTECTION SCRIPT -->
+    <script>
+        (function() {
+            const role = localStorage.getItem("user_role");
+            const userId = localStorage.getItem("exam_user_id");
+            if (role !== "candidate" || !userId) {
+                window.location.href = "index.html";
+            }
+        })();
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* MINIMAL WHITE THEME */
+        :root {
+            --theme-primary: #6c5ce7;
+            --theme-primary-hover: #5b4cc4;
+            --theme-bg: #ffffff;
+            --theme-card-bg: #ffffff;
+            --theme-text-main: #2d3436;
+            --theme-text-sub: #636e72;
+            --theme-border: #dfe6e9;
+            --theme-danger: #d63031;
+            --theme-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            --theme-input-bg: #f5f6fa;
+            --theme-success-bg: rgba(0, 184, 148, 0.1);
+            --theme-success-text: #00b894;
+        }
+
+        /* --- General Reset & Body --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none; 
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: var(--theme-bg); 
+            color: var(--theme-text-main);
+            padding-top: 0; 
+            padding-bottom: 60px;
+            overflow-x: hidden;
+            background-image: linear-gradient(rgba(140, 62, 255, 0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(140, 62, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        /* --- THE FLOATING STICKY HEADER --- */
+        .header-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 95%; 
+            max-width: 800px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border: 1px solid var(--theme-border);
+            border-radius: 16px;
+            box-shadow: var(--theme-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            z-index: 900;
+            backdrop-filter: blur(10px);
+            display: none; 
+            transition: all 0.3s ease;
+        }
+
+        .user-info {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--theme-primary);
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .center-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .q-counter-badge {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--theme-primary);
+            background: rgba(108, 92, 231, 0.1);
+            padding: 6px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(108, 92, 231, 0.2);
+        }
+
+        .timer-badge {
+            background-color: transparent;
+            color: var(--theme-text-sub);
+            border: 2px solid var(--theme-border);
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 6px 15px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* --- The Question Container --- */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+            padding-top: 130px; 
+            display: none; 
+        }
+
+        /* --- QUESTION CARD --- */
+        .question-card {
+            background-color: var(--theme-card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 25px;
+            box-shadow: var(--theme-shadow);
+            border: 1px solid var(--theme-border);
+            position: relative;
+            display: none; /* Hidden by default for slide logic */
+        }
+
+        .question-card.active {
+            display: block;
+            animation: slideInRight 0.4s ease-out forwards;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .q-local-timer {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(214, 48, 49, 0.1);
+            color: var(--theme-danger);
+            border: 1px solid var(--theme-danger);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 10;
+        }
+
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background-color: rgba(108, 92, 231, 0.1); 
+            color: var(--theme-primary);
+            border-left: 4px solid var(--theme-primary);
+            font-size: 0.95rem; 
+            font-weight: 800; 
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            padding: 12px 20px; 
+            border-radius: 4px;
+            margin-right: 100px;
+        }
+
+        .q-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--theme-text-main);
+            margin-bottom: 20px;
+            line-height: 1.5;
+            overflow-wrap: break-word;
+        }
+
+        .q-image-container {
+            margin-bottom: 25px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--theme-border);
+            text-align: center;
+            background: #fff;
+        }
+        
+        .q-image {
+            max-width: 100%;
+            height: auto;
+            max-height: 400px;
+            object-fit: contain;
+        }
+
+        .extra-images-grid { 
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); 
+            gap: 10px; margin-bottom: 25px; 
+        }
+        .extra-img { 
+            width: 100%; height: 100px; object-fit: cover; 
+            border-radius: 8px; border: 1px solid var(--theme-border); 
+            cursor: pointer; transition: transform 0.2s; 
+        }
+        .extra-img:hover { transform: scale(1.05); border-color: var(--theme-primary); }
+
+        /* --- Option Styling --- */
+        .options-list { list-style: none; padding: 0; }
+        
+        .option-item { display: block; margin-bottom: 12px; position: relative; width: 100%; }
+        .option-item input[type="radio"] { display: none; }
+
+        .option-item label {
+            display: flex; align-items: flex-start; padding: 15px 20px;
+            background-color: var(--theme-input-bg);
+            border: 1px solid var(--theme-border); border-radius: 10px;
+            cursor: pointer; font-size: 1rem; color: var(--theme-text-main); transition: all 0.2s;
+            width: 100%;
+        }
+
+        .options-list:not(.options-grid) .option-item label::before {
+            content: ''; width: 20px; height: 20px; border: 2px solid var(--theme-text-sub);
+            border-radius: 50%; margin-right: 15px; margin-top: 2px;
+            transition: all 0.2s ease; flex-shrink: 0; background-color: transparent;
+        }
+
+        .option-item input[type="radio"]:checked + label {
+            background-color: #fff; border-color: var(--theme-primary);
+            color: var(--theme-primary); font-weight: 600; box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1);
+        }
+        .options-list:not(.options-grid) .option-item input[type="radio"]:checked + label::before {
+            border-color: var(--theme-primary); background-color: var(--theme-primary); box-shadow: inset 0 0 0 3px #fff; 
+        }
+
+        .opt-content { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+
+        /* GRID OPTIONS */
+        .options-list.options-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;
+        }
+        .options-grid .option-item { margin-bottom: 0; }
+        .options-grid .option-item label {
+            flex-direction: column; align-items: center; text-align: center; padding: 15px;
+        }
+        .options-grid .option-item label::before { display: none; }
+        
+        .options-grid .opt-image {
+            width: 100%; aspect-ratio: 1 / 1; object-fit: contain;
+            background-color: #fff; border-radius: 8px; border: 1px solid var(--theme-border); margin-bottom: 8px;
+        }
+        .options-grid .opt-text { font-size: 0.9rem; color: var(--theme-text-sub); }
+        .options-grid .option-item input[type="radio"]:checked + label .opt-text { color: var(--theme-primary); }
+
+        @media (min-width: 768px) {
+            .options-list.options-grid { grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        }
+
+        /* Descriptive */
+        .lang-toolbar {
+            display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+            background-color: var(--theme-input-bg); padding: 8px; border-radius: 8px; border: 1px solid var(--theme-border);
+        }
+        .lang-btn {
+            background: white; border: 1px solid var(--theme-border); padding: 6px 12px;
+            border-radius: 6px; cursor: pointer; font-size: 0.85rem; color: var(--theme-text-sub);
+        }
+        .lang-btn.active {
+            background-color: var(--theme-primary); color: white; border-color: var(--theme-primary);
+        }
+        .desc-answer-box {
+            width: 100%; min-height: 150px; padding: 20px; font-size: 16px; 
+            background-color: var(--theme-input-bg); border: 1px solid var(--theme-border);
+            border-radius: 12px; resize: vertical; outline: none;
+        }
+        .desc-answer-box:focus { border-color: var(--theme-primary); background-color: #fff; box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1); }
+
+        /* Nav Buttons */
+        .nav-actions { margin-top: 25px; display: flex; justify-content: flex-end; border-top: 1px solid var(--theme-border); padding-top: 20px; }
+        .next-btn {
+            background: var(--theme-primary); color: white; border: none; padding: 12px 35px;
+            border-radius: 30px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+        }
+        .finish-btn { background: var(--theme-danger); box-shadow: 0 4px 15px rgba(214, 48, 49, 0.3); }
+
+        /* Overlays */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #fff; z-index: 2000; display: flex;
+            flex-direction: column; justify-content: center; align-items: center; text-align: center;
+            padding: 20px;
+        }
+        .success-icon {
+            width: 100px; height: 100px; background-color: var(--theme-success-bg);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
+        }
+        .checkmark {
+            width: 30px; height: 50px; border-right: 8px solid var(--theme-success-text); border-bottom: 8px solid var(--theme-success-text);
+            transform: rotate(45deg) translate(-5px, -5px);
+        }
+        .overlay h1 { color: var(--theme-primary); font-size: 2rem; margin-bottom: 10px; font-weight: 700;}
+        
+        .start-btn {
+            background: var(--theme-primary); color: white; border: none; padding: 18px 40px; 
+            font-size: 1.2rem; font-weight: 700; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+        }
+
+        .back-home-btn {
+            background: transparent; border: 2px solid var(--theme-primary); color: var(--theme-primary);
+            padding: 12px 30px; border-radius: 50px; font-weight: 700; cursor: pointer; margin-top: 25px;
+        }
+
+        .schedule-status {
+            font-size: 1.1rem; font-weight: 600; color: var(--theme-danger); margin-bottom: 20px;
+            background: rgba(214, 48, 49, 0.1); padding: 10px 20px; border-radius: 8px; display: none;
+        }
+
+        .loading-text { text-align: center; font-size: 1.2rem; color: var(--theme-primary); margin-top: 50px; }
+
+        @media (max-width: 768px) {
+            .header-container { width: 96%; padding: 10px 15px; top: 10px; }
+            .container { padding-top: 100px; }
+            .extra-images-grid { grid-template-columns: repeat(3, 1fr); }
+            .next-btn { width: 100%; justify-content: center; }
+            .options-list.options-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="start-overlay" class="overlay">
+        <div style="font-size: 4rem; margin-bottom: 20px;">🚀</div>
+        <h1>Ready to Begin?</h1>
+        <div id="schedule-message" class="schedule-status"></div>
+        <p id="instruction-text">This is a secure exam environment. Entering Full Screen is required.<br>
+        <b style="color: var(--theme-danger)">Warning:</b> Pressing ESC, switching tabs, or copying text will automatically submit your exam.</p>
+        <div id="loading-spinner" style="margin-bottom:20px; color:var(--theme-text-sub);">Preparing Exam Data...</div>
+        <button id="start-btn" class="start-btn" onclick="startExam()" disabled style="opacity: 0.5;">Start Exam</button>
+    </div>
+
+    <div id="success-overlay" class="overlay" style="display: none;">
+        <div class="success-icon"><div class="checkmark"></div></div>
+        <h1>Data Submitted</h1>
+        <p>Your exam has been successfully recorded.</p>
+        <p id="submission-reason" style="color: var(--theme-danger); font-size: 0.9rem; font-weight: bold;"></p>
+        <button class="back-home-btn" onclick="window.location.href='index.html'">Back to Home</button>
+    </div>
+
+    <header class="header-container" id="exam-header">
+        <div class="user-info" id="display-username">Student Name</div>
+        <div class="center-status">
+            <div class="q-counter-badge" id="q-counter">1 / --</div>
+            <div class="timer-badge">
+                <span>Time Left:</span>
+                <span id="time-remaining">--:--</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container" id="exam-container">
+        <form id="quiz-form">
+            <!-- Questions will be rendered here one by one -->
+        </form>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, getDoc, addDoc, serverTimestamp, query, where } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
+
+       const firebaseConfig = {
+  apiKey: "AIzaSyC3MA0AwRCYQXut5K8zi1uFtTUNJJ5T7b0",
+  authDomain: "anas-ust-cce.firebaseapp.com",
+  projectId: "anas-ust-cce",
+  storageBucket: "anas-ust-cce.firebasestorage.app",
+  messagingSenderId: "434427707330",
+  appId: "1:434427707330:web:da04a96c993de7d27f205b",
+  measurementId: "G-9ZQ45H72F9"
+};
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // --- GLOBAL STATE ---
+        let examActive = false;
+        let timerInterval;
+        let questionTimerInterval;
+        let examEndTime = null; 
+        
+        let allQuestionsData = []; // Store data here instead of rendering immediately
+        let questionsLoaded = false;
+        
+        let currentQuestionIndex = 0; 
+        let totalQuestions = 0;
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        window.onload = async () => {
+            history.pushState(null, document.title, location.href);
+            window.addEventListener('popstate', function (event) {
+                history.pushState(null, document.title, location.href);
+            });
+
+            const currentUserId = localStorage.getItem("exam_user_id");
+            if (!currentUserId) {
+                alert("Please log in first.");
+                window.location.href = "index.html"; 
+                return;
+            }
+
+            try {
+                // Check Duplicates
+                const submissionsRef = collection(db, "submissions");
+                const q = query(submissionsRef, where("userId", "==", currentUserId));
+                const querySnapshot = await getDocs(q);
+
+                if (!querySnapshot.empty) {
+                    blockAccess("Exam Already Submitted", "You have already completed this exam.");
+                    return; 
+                }
+
+                // Check Schedule
+                const settingsSnap = await getDoc(doc(db, "settings", "exam_config"));
+                if (settingsSnap.exists()) {
+                    const settings = settingsSnap.data();
+                    const now = new Date();
+                    const startArr = settings.startTime.split(':');
+                    const startDate = new Date();
+                    startDate.setHours(startArr[0], startArr[1], 0);
+                    const endArr = settings.endTime.split(':');
+                    const endDate = new Date();
+                    endDate.setHours(endArr[0], endArr[1], 0);
+                    
+                    examEndTime = endDate;
+
+                    if (now < startDate) {
+                        const msgDiv = document.getElementById('schedule-message');
+                        msgDiv.style.display = 'block';
+                        msgDiv.textContent = `Exam has not started yet. Start Time: ${settings.startTime}`;
+                        document.getElementById('loading-spinner').style.display = 'none';
+                        return; // Stop here, button remains disabled
+                    } else if (now > endDate) {
+                        blockAccess("Exam Ended", "The scheduled time for this exam has passed.");
+                        return;
+                    }
+                } else {
+                    const storedEnd = localStorage.getItem('exam_temp_end_time');
+                    if (storedEnd) {
+                        examEndTime = new Date(storedEnd);
+                    } else {
+                        examEndTime = new Date(new Date().getTime() + 15 * 60000); 
+                        localStorage.setItem('exam_temp_end_time', examEndTime);
+                    }
+                }
+
+                await loadQuestions();
+
+            } catch (error) {
+                console.error("Error init:", error);
+                alert("Error verifying user status. Please refresh.");
+            }
+        };
+
+        // --- OPTIMIZED LOAD: Fetch Only, Do Not Render Yet ---
+        async function loadQuestions() {
+            const querySnapshot = await getDocs(collection(db, "questions"));
+            
+            if (querySnapshot.empty) {
+                document.getElementById('loading-spinner').textContent = "No questions available.";
+                return;
+            }
+
+            let rawArray = [];
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                const { answer, ...sanitizedData } = data; 
+                rawArray.push({ id: doc.id, ...sanitizedData });
+            });
+
+            allQuestionsData = shuffleArray(rawArray);
+            totalQuestions = allQuestionsData.length;
+            
+            document.getElementById('q-counter').textContent = `1 / ${totalQuestions}`;
+            
+            // Enable Start Button
+            questionsLoaded = true;
+            document.getElementById('loading-spinner').style.display = 'none';
+            const startBtn = document.getElementById('start-btn');
+            startBtn.disabled = false;
+            startBtn.style.opacity = "1";
+        }
+
+        // --- RENDER ON DEMAND ---
+        window.showSlide = function(index) {
+            clearInterval(questionTimerInterval);
+
+            // Hide Current
+            const currentCard = document.getElementById(`question-${currentQuestionIndex}`);
+            if (currentCard) currentCard.classList.remove('active');
+
+            // Render Next if not exists
+            let nextCard = document.getElementById(`question-${index}`);
+            
+            if (!nextCard && index < totalQuestions) {
+                const data = allQuestionsData[index];
+                const isLast = (index === totalQuestions - 1);
+                nextCard = createQuestionCard(data, index + 1, data.id, isLast);
+                document.getElementById('quiz-form').appendChild(nextCard);
+            }
+
+            if (nextCard) {
+                nextCard.classList.add('active');
+                currentQuestionIndex = index;
+                document.getElementById('q-counter').textContent = `${currentQuestionIndex + 1} / ${totalQuestions}`;
+                
+                const duration = parseInt(nextCard.dataset.timer);
+                if (duration && duration > 0) {
+                    runQuestionTimer(duration, index);
+                }
+                
+                // Scroll to top of container
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        };
+
+        function createQuestionCard(data, index, id, isLast) {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `question-${index-1}`;
+            card.dataset.timer = data.timer || 0; 
+
+            if(data.timer) {
+                const timerBadge = document.createElement('div');
+                timerBadge.className = 'q-local-timer';
+                timerBadge.id = `timer-badge-${index-1}`;
+                timerBadge.innerHTML = `⏱ <span>${data.timer}</span>s`;
+                card.appendChild(timerBadge);
+            }
+
+            const header = document.createElement('div');
+            header.className = 'q-header';
+            header.textContent = `Question ${index}`;
+            card.appendChild(header);
+
+            if (data.text) {
+                const text = document.createElement('div');
+                text.className = 'q-text';
+                text.textContent = data.text;
+                card.appendChild(text);
+            }
+
+            if (data.imageUrl) {
+                const imgContainer = document.createElement('div');
+                imgContainer.className = 'q-image-container';
+                imgContainer.innerHTML = `<img src="${data.imageUrl}" class="q-image" alt="Question Image">`;
+                card.appendChild(imgContainer);
+            }
+
+            if (data.additionalImages && Array.isArray(data.additionalImages) && data.additionalImages.length > 0) {
+                const galleryDiv = document.createElement('div');
+                galleryDiv.className = 'extra-images-grid';
+                data.additionalImages.forEach(url => {
+                    const img = document.createElement('img');
+                    img.src = url;
+                    img.className = 'extra-img';
+                    img.onclick = () => window.open(url, '_blank');
+                    galleryDiv.appendChild(img);
+                });
+                card.appendChild(galleryDiv);
+            }
+
+            if (data.type === 'mcq') {
+                const ul = document.createElement('ul');
+                const hasOptionImages = ['A', 'B', 'C', 'D'].some(opt => data.optionImages && data.optionImages[opt]);
+                ul.className = hasOptionImages ? 'options-list options-grid' : 'options-list';
+                
+                ['A', 'B', 'C', 'D'].forEach(opt => {
+                    const optText = (data.options && data.options[opt]) ? data.options[opt] : '';
+                    const optImg = (data.optionImages && data.optionImages[opt]) ? data.optionImages[opt] : '';
+
+                    if (optText || optImg) {
+                        const li = document.createElement('li');
+                        li.className = 'option-item';
+                        const imgHtml = optImg ? `<img src="${optImg}" class="opt-image" loading="lazy" alt="Option ${opt}">` : '';
+                        const textHtml = optText ? `<div class="opt-text">${hasOptionImages ? '' : opt + '. '}${optText}</div>` : `<div class="opt-text"><strong>${opt}</strong></div>`;
+                        
+                        li.innerHTML = `
+                            <input type="radio" id="${id}_${opt}" name="${id}" value="${opt}" onclick="selectAndAdvance('${id}')">
+                            <label for="${id}_${opt}">
+                                ${hasOptionImages ? imgHtml + textHtml : `<div class="opt-content">` + textHtml + imgHtml + `</div>`} 
+                            </label>
+                        `;
+                        ul.appendChild(li);
+                    }
+                });
+                card.appendChild(ul);
+            } else {
+                const toolbar = document.createElement('div');
+                toolbar.className = 'lang-toolbar';
+                toolbar.innerHTML = `
+                    <span class="lang-label">Language:</span>
+                    <button type="button" class="lang-btn active" onclick="setLang(this, 'en')">English</button>
+                    <button type="button" class="lang-btn" onclick="setLang(this, 'ml')">Malayalam</button>
+                    <button type="button" class="lang-btn" onclick="setLang(this, 'ur')">Urdu</button>
+                    <button type="button" class="lang-btn" onclick="setLang(this, 'ar')">Arabic</button>
+                `;
+                const textarea = document.createElement('textarea');
+                textarea.className = 'desc-answer-box';
+                textarea.name = id; 
+                textarea.placeholder = "Type your answer here...";
+                card.appendChild(toolbar);
+                card.appendChild(textarea);
+            }
+
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'nav-actions';
+            if (isLast) {
+                actionsDiv.innerHTML = `<button type="button" class="next-btn finish-btn" onclick="submitExam('Manual Submission')">Finish Exam 🚀</button>`;
+            } else {
+                actionsDiv.innerHTML = `<button type="button" class="next-btn" onclick="nextQuestion()">Next Question ➡️</button>`;
+            }
+            card.appendChild(actionsDiv);
+            return card;
+        }
+
+        window.selectAndAdvance = function(name) {
+            clearInterval(questionTimerInterval);
+            const radios = document.getElementsByName(name);
+            radios.forEach(r => { r.disabled = true; });
+            setTimeout(() => {
+                if (currentQuestionIndex >= totalQuestions - 1) {
+                    submitExam('Manual Submission');
+                } else {
+                    nextQuestion();
+                }
+            }, 500);
+        };
+
+        function runQuestionTimer(duration, index) {
+            let timeLeft = duration;
+            const badge = document.getElementById(`timer-badge-${index}`);
+            if(badge) badge.innerHTML = `⏱ ${timeLeft}s`;
+
+            questionTimerInterval = setInterval(() => {
+                timeLeft--;
+                if(badge) {
+                    badge.innerHTML = `⏱ ${timeLeft}s`;
+                    if(timeLeft <= 5) badge.style.color = "#FF0000"; 
+                }
+                if (timeLeft <= 0) {
+                    clearInterval(questionTimerInterval);
+                    if (index < totalQuestions - 1) {
+                        nextQuestion(); 
+                    } else {
+                        submitExam("Time Up (Last Question)");
+                    }
+                }
+            }, 1000);
+        }
+
+        window.nextQuestion = function() {
+            showSlide(currentQuestionIndex + 1);
+        };
+
+        window.startExam = function() {
+            if (!questionsLoaded) return;
+
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) elem.requestFullscreen().catch(err => console.log(err));
+            else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+
+            document.getElementById('start-overlay').style.display = 'none';
+            document.getElementById('exam-header').style.display = 'flex';
+            document.getElementById('exam-container').style.display = 'block';
+
+            // Show first question
+            showSlide(0);
+            startTimer();
+            
+            // DELAY SECURITY ACTIVATION (Buffer for Fullscreen Transition)
+            setTimeout(() => {
+                examActive = true; 
+                activateSecurity();
+            }, 1500); // 1.5 seconds delay
+        };
+
+        window.submitExam = async function(reason = "Exam Completed") {
+            if (!examActive) return;
+
+            const btns = document.querySelectorAll('.next-btn');
+            btns.forEach(b => { b.disabled = true; b.textContent = "Submitting..."; });
+            clearInterval(questionTimerInterval);
+
+            examActive = false;
+            clearInterval(timerInterval);
+
+            document.getElementById('exam-header').style.display = 'none';
+            document.getElementById('exam-container').style.display = 'none';
+            
+            const successOverlay = document.getElementById('success-overlay');
+            successOverlay.style.display = 'flex';
+            
+            if(reason !== "Manual Submission" && reason !== "Time Up") {
+                document.getElementById('submission-reason').textContent = `(Auto-Submitted: ${reason})`;
+            }
+
+            if (document.exitFullscreen) document.exitFullscreen().catch(err => {});
+
+            try {
+                const form = document.getElementById('quiz-form');
+                const answers = {};
+                
+                const inputs = form.querySelectorAll('input[type="radio"]:checked, textarea');
+                inputs.forEach(input => {
+                    answers[input.name] = input.value;
+                });
+
+                const userId = localStorage.getItem("exam_user_id") || "guest";
+                const username = localStorage.getItem("exam_username") || "Guest";
+
+                await addDoc(collection(db, "submissions"), {
+                    userId: userId,
+                    name: username,
+                    answers: answers,
+                    submittedAt: serverTimestamp(),
+                    reason: reason,
+                    status: (reason === "Manual Submission" || reason === "Time Up") ? "verified" : "flagged"
+                });
+                localStorage.setItem("exam_submitted", "true");
+
+            } catch (e) {
+                console.error("Submission error:", e);
+                alert("Error saving answer. Please contact invigilator.");
+            }
+        };
+
+        window.setLang = function(btn, lang) {
+            const card = btn.closest('.question-card');
+            const textarea = card.querySelector('.desc-answer-box');
+            const buttons = btn.parentElement.querySelectorAll('.lang-btn');
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            if (lang === 'en' || lang === 'ml') {
+                textarea.style.direction = 'ltr';
+                textarea.style.fontFamily = lang === 'ml' ? "'Noto Sans Malayalam', sans-serif" : "'Segoe UI', sans-serif";
+            } else {
+                textarea.style.direction = 'rtl';
+                textarea.style.fontFamily = "'Noto Naskh Arabic', serif";
+            }
+            textarea.focus();
+        };
+
+        function startTimer() {
+            const timerElement = document.getElementById("time-remaining");
+            timerInterval = setInterval(() => {
+                const now = new Date();
+                const timeLeft = examEndTime - now; 
+                if (timeLeft <= 0) {
+                    timerElement.textContent = "00:00";
+                    submitExam("Time Up");
+                } else {
+                    const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+                    timerElement.textContent = `${minutes}:${seconds < 10 ? '0'+seconds : seconds}`;
+                }
+            }, 1000);
+        }
+
+        function activateSecurity() {
+            document.addEventListener('fullscreenchange', () => {
+                if (!document.fullscreenElement && examActive) submitExam("Exited Full Screen Mode");
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden && examActive) submitExam("Switched Tabs or Minimized Window");
+            });
+            ['copy', 'cut', 'paste', 'contextmenu'].forEach(evt => {
+                document.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    if(evt !== 'contextmenu' && examActive) submitExam(`Attempted to ${evt} content`);
+                });
+            });
+        }
+
+        function blockAccess(title, msg) {
+            document.getElementById('start-overlay').style.display = 'none';
+            const successOverlay = document.getElementById('success-overlay');
+            successOverlay.style.display = 'flex';
+            successOverlay.querySelector('h1').textContent = title;
+            successOverlay.querySelector('p').innerHTML = msg;
+            document.getElementById('submission-reason').style.display = 'none';
+        }
+
+        const storedUser = localStorage.getItem("exam_username");
+        document.getElementById("display-username").textContent = storedUser ? storedUser : "Guest Student";
+
+    </script>
+</body>
+</html>
